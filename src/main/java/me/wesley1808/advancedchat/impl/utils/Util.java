@@ -27,6 +27,7 @@ import net.minecraft.server.players.NameAndId;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundSource;
 import net.minecraft.world.entity.Entity;
+import org.jetbrains.annotations.Nullable;
 
 import java.util.Collection;
 import java.util.List;
@@ -46,7 +47,7 @@ public class Util {
         return profiles.iterator().next();
     }
 
-    public static MutableComponent addHoverText(MutableComponent component, ServerPlayer sender) {
+    public static MutableComponent addHoverText(ChatChannel channel, MutableComponent component, ServerPlayer sender) {
         String receiver = Config.instance().receiver;
         String hover = Config.instance().hoverText;
         if (receiver.isEmpty() || hover.isEmpty()) {
@@ -56,7 +57,7 @@ public class Util {
         List<ServerPlayer> players = sender.level().getServer().getPlayerList().getPlayers();
 
         // Filter out all players that ignore the sender and that cannot view the chat channel.
-        List<ServerPlayer> filtered = Util.filterByChannel(sender, Util.filterIgnored(sender, players));
+        List<ServerPlayer> filtered = Util.filterByChannel(channel, sender, Util.filterIgnored(channel, sender, players));
 
         // Filter out vanished players and spectators to prevent them from being exposed.
         filtered.removeIf(player -> player.isSpectator() || Util.isVanished(player));
@@ -81,7 +82,7 @@ public class Util {
             prefix = data.channel.getPrefix(player);
         }
 
-        return prefix == null ? Component.empty() : Util.addHoverText((MutableComponent) prefix, player);
+        return prefix == null ? Component.empty() : Util.addHoverText(data.channel, (MutableComponent) prefix, player);
     }
 
     public static boolean canSendChatMessage(ServerPlayer sender, PlayerChatMessage message, boolean isGlobal) {
@@ -121,15 +122,10 @@ public class Util {
         return false;
     }
 
-    public static List<ServerPlayer> filterByChannel(ServerPlayer sender, List<ServerPlayer> players) {
-        AdvancedChatData data = DataManager.get(sender);
-        if (data.channel == null) {
-            return players;
-        }
-
+    public static List<ServerPlayer> filterByChannel(ChatChannel channel, ServerPlayer sender, List<ServerPlayer> players) {
         ObjectArrayList<ServerPlayer> filtered = new ObjectArrayList<>();
         for (ServerPlayer target : players) {
-            if (data.channel.canSee(sender, target)) {
+            if (channel.canSee(sender, target)) {
                 filtered.add(target);
             }
         }
@@ -137,12 +133,11 @@ public class Util {
         return filtered;
     }
 
-    public static List<ServerPlayer> filterIgnored(ServerPlayer sender, List<ServerPlayer> players) {
+    public static List<ServerPlayer> filterIgnored(@Nullable ChatChannel channel, ServerPlayer sender, List<ServerPlayer> players) {
         final boolean bypassesIgnore = AcPerms.check(sender, AcPerms.BYPASS_IGNORE, PermissionLevel.GAMEMASTERS);
         final boolean bypassesMute = AcPerms.check(sender, AcPerms.BYPASS_CHANNEL_MUTE, PermissionLevel.GAMEMASTERS);
 
         ObjectArrayList<ServerPlayer> filtered = new ObjectArrayList<>();
-        ChatChannel channel = DataManager.get(sender).channel;
 
         for (ServerPlayer target : players) {
             AdvancedChatData data = DataManager.get(target);

@@ -18,7 +18,7 @@ public class MessageArgumentMixin {
                     target = "Lnet/minecraft/network/chat/PlayerChatMessage;hasSignatureFrom(Ljava/util/UUID;)Z"
             )
     )
-    private static boolean advancedchat$alwaysFilterMessage(PlayerChatMessage message, UUID uuid) {
+    private static boolean advancedchat$alwaysFilterMessage(PlayerChatMessage message, UUID profileId) {
         return true;
     }
 }

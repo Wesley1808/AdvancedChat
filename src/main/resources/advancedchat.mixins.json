@@ -7,7 +7,6 @@
     "MsgCommandMixin",
     "PlayerListMixin",
     "ServerGamePacketListenerImplMixin",
-    "ServerMessageEventsMixin",
     "ServerPlayerMixin",
     "accessors.FilterMaskInvoker",
     "accessors.MsgCommandInvoker",

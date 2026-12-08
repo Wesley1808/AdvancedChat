@@ -59,7 +59,6 @@ public class Socialspy {
         }
 
         Config.Socialspy config = Config.instance().socialSpy;
-
         NodeParser placeholderParser = Formatter.placeholderParser((key) -> switch (key) {
             case "channel" -> AdvancedChatAPI.getChannelPrefix(sender);
             case "sender" -> sender.getDisplayName();
